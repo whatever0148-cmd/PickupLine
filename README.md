@@ -1,5 +1,7 @@
 # PickupLine
 
+[Open the text simulator](https://whatever0148-cmd.github.io/PickupLine/)
+
 A volunteer calls to collect donated food. PickupLine asks where they can go, how many boxes they can carry and when they can arrive. It reads back one route and waits for confirmation. If two callers want the same route, only the first confirmation succeeds.
 
 Track 1 · Twilio Voice AI Hackathon · English · inbound only
