@@ -12,11 +12,18 @@ const Pickup = (() => {
       ({area, boxes, hour, from, to, id: 21+i, claimed:false}));
   }
   function call(jobs, onClaim = () => {}) {
-    let area, capacity, hour, offer, done = false;
-    return function turn(input) {
-      if (done) return 'Session finished. Please hang up.';
+    let area, capacity, hour, offer, receipt, done = false;
+    return function turn(input, interrupted = false) {
       const s = input.toLowerCase().replace(/[.,!?]/g,'').trim();
-      if (/\b(stop|quit|cancel|goodbye)\b/.test(s)) {
+      const stop = /\b(stop|quit|cancel|goodbye)\b/.test(s);
+      if (done) {
+        if (stop) receipt = undefined;
+        if (receipt && (interrupted || /^(repeat|repeat please|say that again)$/.test(s))) return receipt;
+        return 'Session finished. Please hang up.';
+      }
+      // Keep the caller's details but require a new offer before accepting a yes.
+      if (interrupted) offer = undefined;
+      if (stop) {
         done = true;
         return 'No assignment made. Goodbye. Please hang up.';
       }
@@ -24,8 +31,9 @@ const Pickup = (() => {
         if (!offer.claimed) {
           offer.claimed = done = true;
           onClaim(offer);
-          return 'Confirmed. Give pickup number '+offer.id+' at '+offer.from+
+          receipt = 'Confirmed. Give pickup number '+offer.id+' at '+offer.from+
             ' at '+hour+' PM today. Deliver to '+offer.to+'. Thank you. Please hang up.';
+          return receipt;
         }
         offer = undefined;
         return 'Another volunteer took that pickup. Try another time or say stop.';

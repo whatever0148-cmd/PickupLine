@@ -19,10 +19,10 @@ The page simulates speech with text. It never connects to the telephone service.
 
 With Node.js 24, run these commands. No package installation is needed.
 
-    cd PickupLine
+    cd PickupLine-Review
     node --test test.js
 
-Tests exercise the dialogue, conflicting claims, page script syntax and a mock Twilio client on loopback. The client signs fake requests, checks refusal and replay handling, sends masked WebSocket frames and verifies the resulting assignment. No real call or browser test has been performed.
+[Judge instructions](JUDGES.md) cover interrupted speech and competing confirmations. Tests exercise the dialogue, conflicting claims, page script syntax and a mock Twilio client on loopback. The client signs fake requests, checks refusal and replay handling, sends masked WebSocket frames and verifies the resulting assignment. No real call or browser test has been performed.
 
 ## How an inbound call works
 

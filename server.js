@@ -13,7 +13,7 @@ function valid(req, url, form, key) {
 }
 
 function relay(socket, head, turn, sid) {
-  let buf = Buffer.alloc(0), ready = false, fragments = null;
+  let buf = Buffer.alloc(0), ready = false, interrupted = false, fragments = null;
   function send(op, body) {
     const b = Buffer.from(body);
     socket.write(Buffer.concat([Buffer.from(b.length<126 ? [128+op,b.length] :
@@ -47,8 +47,11 @@ function relay(socket, head, turn, sid) {
       if (msg?.type==='setup') {
         if (msg.callSid!==sid || ready) return socket.destroy();
         ready = true;
+      } else if (ready && msg?.type==='interrupt') {
+        interrupted = true;
       } else if (ready && msg?.type==='prompt' && msg.last===true && typeof msg.voicePrompt==='string') {
-        send(1,JSON.stringify({type:'text',token:turn(msg.voicePrompt),last:true}));
+        send(1,JSON.stringify({type:'text',token:turn(msg.voicePrompt,interrupted),last:true}));
+        interrupted = false;
       } else if (msg?.type==='error') return socket.destroy();
     }
   }
@@ -78,7 +81,7 @@ function create(origin,key, jobs=P.board(), report=j=>console.log('Assigned',j.i
       const path = '/relay/'+crypto.randomUUID();
       tickets.set(path,form.get('CallSid'));
       setTimeout(()=>tickets.delete(path),60000).unref();
-      xml = '<Connect><ConversationRelay url="'+ws+path+'" welcomeGreeting="'+P.greeting+'"/></Connect>';
+      xml = '<Connect><ConversationRelay interruptible="speech" reportInputDuringAgentSpeech="speech" url="'+ws+path+'" welcomeGreeting="'+P.greeting+'"/></Connect>';
     }
     res.writeHead(200,{'Content-Type':'text/xml'}).end('<Response>'+xml+'<Hangup/></Response>');
   });
