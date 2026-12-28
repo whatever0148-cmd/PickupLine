@@ -2,7 +2,7 @@
 
 This is a silent protocol test with fictional pickups. It uses Node.js 24, loopback sockets and a mock signing key. No account, phone, browser or installation is needed beyond Node.
 
-1. Open a terminal in `PickupLine-Review`.
+1. Open a terminal in `PickupLine`.
 2. Run `node --test test.js`. Check for seven passes and zero failures.
 3. Look for the last three tests. Each uses signed consent requests and masked WebSocket frames with [ConversationRelay messages](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages).
 
